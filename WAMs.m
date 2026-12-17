@@ -1,35 +1,40 @@
 %% Load in data
 % load("Data/Old/Extracted24.mat");
-load("Data/AmodoRandoms/AmodoExtracted.mat");
+% load("Data/AmodoRandoms/AmodoExtracted.mat");
 % load("Data/AmodoRandomsBPoor/AmodoBExtracted.mat");
+% load("Data/AmodoRandomsBcond/AmodoBcondExtracted.mat");
+% load("Data/AmodoRandomsBins/AmodoBinsExtracted.mat");
+load("Data/FoldedSides/AllFoldedSides.mat");
+% load("Data/FoldedSides/FoldedSides6.mat");
 
 responses = responseobject.responses;
 targetpositions = responseobject.positions;
 
 %% Quick test: using one skin's WAMs to predict another
-% load("Data/AmodoRandomsBPoor/AmodoBExtracted.mat");
-load("Data/Old/Extracted24.mat");
-% load("Data/AmodoRandomsBClipped/AmodoBExtracted.mat");
-responses = [responses; responseobject.responses];
-targetpositions = [targetpositions; responseobject.positions];
-allerrors = wamtesting(1:360, responses, targetpositions, 1, 3001:6000, 1:3000);
-error = median(allerrors)
-return
+% load("Data/AmodoRandomsBPoor/AmodoBExtracted.mat"); % train on this
+% % load("Data/Old/Extracted24.mat");
+% % load("Data/AmodoRandomsBClipped/AmodoBExtracted.mat");
+% responses = [responses; responseobject.responses];
+% targetpositions = [targetpositions; responseobject.positions];
+% allerrors = wamtesting(1:360, responses, targetpositions, 1, 3001:6000, 1:3000);
+% error = median(allerrors)
+% return
 
 
 %% Perform F-Test ranking
 ranking = franking(responses, targetpositions);
 
 %% WAM localization: plot 10 random predictions from test set
-% At the moment, these are the bad predictions
 % Prediction in pink, ground truth in red
 figure();
 errors = wamtesting(1:360, responses, targetpositions, 1);
+% wamtesting(1:360, responses, targetpositions, 1, [1 2 14:3000], 3:13); % For flat WAMS video
 error = median(errors)
 sgtitle("Median error over entire test set: "+ string(error) + " mm");
 % Note that naive mean prediction would be 29.8537 mm
 return
 
+% Find rolling errors
 % figure();
 % rollingerror = zeros([359, 10]);
 % for i = 2:360
@@ -41,18 +46,28 @@ return
 % plot(mean(rollingerror.'));
 % return
 
+% Create error map and populate confusion matrix of faces
 figure();
 errors = zeros([size(targetpositions, 1), 1]);
+facematrix = zeros(6);
 for i = 1:size(targetpositions, 1)
     if rem(i, 100) == 0
         i
     end
-    errors(i) = median(wamtesting(1:360, responses, targetpositions, 0, find(1:size(targetpositions, 1)~=i), i));
+    [errors(i), testface, predface] = wamtesting(1:360, responses, targetpositions, 0, find(1:size(targetpositions, 1)~=i), i);
+    facematrix(testface, predface) = facematrix(testface, predface) + 1;
 end
-% scatter(targetpositions(:, 1), targetpositions(:, 2), 30, errors, 'filled');
-interpolatedcube(targetpositions(:, 1), targetpositions(:, 2), errors); colormap hot
+scatter(targetpositions(:, 1), targetpositions(:, 2), 30, errors, 'filled');
+% interpolatedcube(targetpositions(:, 1), targetpositions(:, 2), errors); colormap hot
 % caxis([0 20])
-return
+% return
+
+% Confusion matrix
+heatmap(facematrix);
+colorbar off
+set(gca, 'fontsize', 18);
+xlabel("Pressed Face"); ylabel("Predicted Face");
+set(gcf, 'position', [966   333   450   441]);
 
 % Median error per face
 clear faceerrors
@@ -92,21 +107,25 @@ end
 
 
 %% Implement WAM method from Hardman et al., Tactile Perception in Hydrogel-based Robotic Skins, 2023
-function allerrors = wamtesting(combinations, responses, targetpositions, figs, traininds, testinds)
+function [allerrors, testfaces, predfaces] = wamtesting(combinations, responses, targetpositions, figs, traininds, testinds)
         
-    % responses = tanh(normalize(responses)); % Deal with outliers
-     
+    % % Basic normalization
+    % responses = tanh(normalize(responses));
     % responses = normalize(responses);
 
     % Updated normalisation June26
-    responses = tanh(responses);
-    responses = normalize(responses.').'; 
+    % responses = tanh(responses);
+    % responses = normalize(responses.').'; 
+
+    % Alternative normalization for combined sets
+    responses = filloutliers(responses, "clip");
+    responses = (responses.'./vecnorm(responses.')).';
 
     % Generate test & train sets
     if nargin == 4
         P = randperm(length(targetpositions));
         traininds = P(1:floor(0.9*length(targetpositions)));
-        testinds = P(ceil(0.9*length(targetpositions)):end);
+        testinds = P(ceil(0.9*length(targetpositions)+0.01):end);
     end
     testresponses = responses(testinds, :);
     testpositions = targetpositions(testinds, :);
@@ -116,6 +135,8 @@ function allerrors = wamtesting(combinations, responses, targetpositions, figs, 
     % WAM using training set to predict test set
     % error = 0;
     allerrors = [];
+    testfaces = [];
+    predfaces = [];
 
     % Loop through test set
 
@@ -149,9 +170,11 @@ function allerrors = wamtesting(combinations, responses, targetpositions, figs, 
         % prediction = [mean(targetpositions(ind(1:n), 1)),...
         %                 mean(targetpositions(ind(1:n), 2))];
 
-        % Add localization error to running sum 
+        % Add localization error
         % error = error + rssq(prediction-testpositions(i,:));
         allerrors = [allerrors; rssq(prediction-testpositions(i,:))];
+        testfaces = [testfaces; returnfaces(testpositions(i, :))];
+        predfaces = [predfaces; returnfaces(prediction)];
 
         % % Visualise all test set errors
         % if rssq(prediction-testpositions(i,:)) < 200
@@ -163,6 +186,13 @@ function allerrors = wamtesting(combinations, responses, targetpositions, figs, 
         %     scatter(testpositions(i,1), testpositions(i,2), 30, 'b', 'filled');
         % end
 
+        % % % Plot exploded predictions from test set
+        % foldexplodecube(SkinResponse([sum; nan; nan], nan, [targetpositions; testpositions(i, :); prediction]), 1, 1, 1);
+        % colorbar();
+        % set(gcf, 'position', [2317 298 954 574]);
+        % pause();
+        % clf
+
         % Plot first 10 predictions
         if figs && i <= 10
         % if figs && rssq(prediction-testpositions(i,:)) > 20 && plotted < 10
@@ -170,8 +200,8 @@ function allerrors = wamtesting(combinations, responses, targetpositions, figs, 
             subplot(2,5,plotted);
 
             % scatter(targetpositions(:,1), targetpositions(:,2), 30, sum>(mean(sum)+1.5*std(sum)), 'filled');
-            % scatter(targetpositions(:,1), targetpositions(:,2), 30, sum, 'filled');
-            interpolatedcube(targetpositions(:,1), targetpositions(:,2), sum);
+            scatter(targetpositions(:,1), targetpositions(:,2), 30, sum, 'filled');
+            % interpolatedcube(targetpositions(:,1), targetpositions(:,2), sum);
             colorbar off
 
             hold on
@@ -180,10 +210,10 @@ function allerrors = wamtesting(combinations, responses, targetpositions, figs, 
             scatter(prediction(1), prediction(2), 50, 'm', 'filled');
             axis off
             set(gcf, 'color', 'w');
+            axis equal
         end
     end
     % error = error/size(testresponses, 1); % calculate mean
-
 end
 
 function faces = returnfaces(positions)

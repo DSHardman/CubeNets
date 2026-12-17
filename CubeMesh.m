@@ -144,7 +144,7 @@ sim_img.fwd_solve.get_all_meas = 1;
 vh = fwd_solve(sim_img);
 
 %% Add inclusions, solve forward, and plot
-inclusion_c = 1.5; % was 0.3
+inclusion_c = 1.4; % was 0.3
 location1 = [0.6 -0.2]; location2 = [-1.5 0]; radius = 0.15;
 for i = 1:length(fmdl.elems)
     corners = [fmdl.nodes(fmdl.elems(i, 1), :);...
@@ -179,7 +179,7 @@ for i = 1:size(vh.volt, 2)
 end
 
 % channels 49 and 4 used in simulation figure
-channel = 49;
+channel = 4;
 
 sim_img.fwd_model.mdl_slice_mapper.npx = 64;
 sim_img.fwd_model.mdl_slice_mapper.npy = 64;
@@ -220,8 +220,8 @@ inv2d= eidors_obj('inv_model', 'EIT inverse');
 inv2d.reconst_type= 'difference';
 inv2d.jacobian_bkgnd.value = 1;
 inv2d.fwd_model= fmdl;
-% inv2d.hyperparameter.value = 0.05; % start 7th may
-inv2d.hyperparameter.value = 0.5;
+inv2d.hyperparameter.value = 0.05; % In simulation
+% inv2d.hyperparameter.value = 0.5; % In reconstructions
 inv2d.solve=       'inv_solve_diff_GN_one_step';
 inv2d.RtR_prior=   'prior_laplace';
 inv2d.stimulation = fmdl.stimulation;

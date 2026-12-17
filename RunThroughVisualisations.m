@@ -7,7 +7,7 @@ load("Data/Cube"+string(n_elec)+"Locations"+suffix+".mat");
 % load("Data/Extracted"+string(n_elec)+".mat");
 load("Data/AmodoRandomsBClipped/AmodoBExtracted.mat");
 
-for i = 1:360
+for i = 101:114
     % subplot(2,1,1);
     imshow(I);
     hold on
@@ -31,7 +31,7 @@ for i = 1:360
     % colorbar off
 
     title(string(i));
-    exportgraphics(gcf, string(i)+".png", "resolution", 100);
-    % pause();
+    % exportgraphics(gcf, string(i)+".png", "resolution", 100);
+    pause();
     clf
 end

@@ -1,15 +1,22 @@
-function [sum, targetpositions] = plotWAMScube(datab)
+function [sum, targetpositions, prediction] = plotWAMScube(datab, filename)
 
-    load("Data/AmodoRandoms/AmodoExtracted.mat");
+    if nargin == 1
+        load("Data/FoldedSides/AllFoldedSides.mat");
+    else
+        load(filename);
+    end
     responses = responseobject.responses;
     targetpositions = responseobject.positions;
 
-
-    % responses = tanh(normalize(responses)); % Deal with outliers
-
-    % To try:
-    responses = normalize(tanh(responses).').';
+    % Normally:
+    % responses = normalize(tanh(responses).').';
     % datab = normalize(tanh(datab).').';
+
+    % With combined 3D datasets
+    responses = filloutliers(responses, "clip");
+    responses = (responses.'./vecnorm(responses.')).';
+    datab = filloutliers(datab, "clip");
+    datab = (datab.'./vecnorm(datab.')).';
 
     % Generate test & train sets
     traininds = randperm(length(targetpositions));
@@ -31,26 +38,26 @@ function [sum, targetpositions] = plotWAMScube(datab)
     prediction = targetpositions(ind(1), :);
     
     % % Plot prediction
-    % scatter(targetpositions(:,1), targetpositions(:,2), 150, sum, 'filled');
-    % sum = max(sum, 0);
-    % % clim([0 max(0.03, max(sum))]);
+    scatter(targetpositions(:,1), targetpositions(:,2), 50, sum, 'filled');
+    sum = max(sum, 0);
+    % clim([0 max(0.03, max(sum))]);
     % colorbar
     % 
-    % hold on
-    % scatter(prediction(1), prediction(2), 200, 'm', 'filled');
+    hold on
+    scatter(prediction(1), prediction(2), 200, 'm', 'filled');
     % axis off
     % set(gca, 'XDir', 'reverse', 'YDir', 'reverse');
     % set(gcf, 'color', 'w');
     % hold off
     % drawnow();
 
-    interpolatedcube(targetpositions(:,1), targetpositions(:,2), sum);
+    % interpolatedcube(targetpositions(:,1), targetpositions(:,2), sum);
     colorbar off
 
     hold on
     % Add ground truth and predicted touch locations
     % scatter(testpositions(i, 1), testpositions(i, 2), 50, 'r', 'filled');
-    scatter(prediction(1), prediction(2), 50, 'm', 'filled');
+    % scatter(prediction(1), prediction(2), 50, 'm', 'filled');
     axis off
     set(gcf, 'color', 'w');
 

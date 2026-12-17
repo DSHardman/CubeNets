@@ -19,11 +19,11 @@ for i = 1:39
     set(gcf, 'color', 'w');
     axis off
     colorbar off
-    exportgraphics(gca, "staticfree"+string(i)+".png", "resolution", 100);
+    % exportgraphics(gca, "staticfree"+string(i)+".png", "resolution", 100);
     % pause();
+    clf
 
 end
-return
 
 %% Part 2: show all
 for i = 1:15

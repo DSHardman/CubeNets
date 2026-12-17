@@ -1,5 +1,5 @@
-% lines = join(readlines("Data/AmodoRandomsB/AmodoRandomsB.txt"));
-lines = join(readlines("Data/AmodoRandoms/AmodoRandoms.txt"));
+% lines = join(readlines("Data/AmodoRandomsBPoor/AmodoRandomsB.txt"));
+lines = join(readlines("Data/FoldedSides/AmodoRandom5.txt"));
 lines = split(lines, "] "); lines = lines(1:end-1);
 
 positions = zeros([length(lines), 2]);

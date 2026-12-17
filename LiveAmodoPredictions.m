@@ -1,7 +1,8 @@
 %% Load in and process WAMs data
 
-load("Data/AmodoRandoms/AmodoExtracted.mat");
+% load("Data/AmodoRandoms/AmodoExtracted.mat");
 % load("Data/AmodoRandomsB/AmodoBExtracted.mat");
+load("Data/FoldedSides/AllFoldedSides.mat");
 
 responses = responseobject.responses;
 targetpositions = responseobject.positions;
@@ -77,7 +78,7 @@ for i = 1:n
     end
 
     % Prediction is the average location of the n brightest pixels
-    [~, ind] = sort(sum, 'descend');
+    [~, ind] = sort(abs(sum), 'descend');
     prediction = targetpositions(ind(1), :);
 
     % n = min(6, size(responses, 2));
@@ -88,12 +89,12 @@ for i = 1:n
     % sum = max(sum, 0);
     scatter(targetpositions(:,1), targetpositions(:,2), 150, sum, 'filled');
     % clim([0 max(0.03, max(sum))]);
-    clim([-500 500]);
+    clim([-300 300]);
     colorbar
     title(string(i));
 
     hold on
-    if mean(sum) > 1e-3
+    if mean(abs(sum)) > 1e-3
         scatter(prediction(1), prediction(2), 200, 'm', 'filled');
     end
     axis off
