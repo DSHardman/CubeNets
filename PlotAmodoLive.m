@@ -11,10 +11,10 @@ btn = uibutton(gcf, 'Text', 'Baseline', 'Position', [450 80 100 30],...
 for i = 1:3000
     data = readamodo(device, 1);
 
-    [sum, targetpositions] = plotWAMScube(data-baseline);
+    % [sum, targetpositions] = plotWAMScube(data-baseline);
     % hold off
     % plot(data-baseline);
-    % plot(data);
+    plot(data);
     title(string(i));
     % ylim([-0.01 0.01]);
     drawnow();

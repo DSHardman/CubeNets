@@ -91,45 +91,45 @@ function [targetside, predside] = foldexplodecube(responseobject, response, addt
     line([1 1], [1 2], [1 1], 'Color', 'k', 'linestyle', ':');
 
     if addtarget && targetside == 1
-        scatter3(0, sides(1).positions(end-1,2)/30, sides(1).positions(end-1,1)/30, 20, 'r', 'filled');
+        scatter3(0, sides(1).positions(end-1,2)/30, sides(1).positions(end-1,1)/30, 150, 'r', 'filled');
     end
     if addpred && predside == 1
-        scatter3(0, sides(1).positions(end,2)/30, sides(1).positions(end,1)/30, 20, 'm', 'filled');
+        scatter3(0, sides(1).positions(end,2)/30, sides(1).positions(end,1)/30, 150, 'm', 'filled');
     end
 
     if addtarget && targetside == 2
-        scatter3((sides(2).positions(end-1,1)-30)/30, sides(2).positions(end-1,2)/30, 1, 20, 'r', 'filled');
+        scatter3((sides(2).positions(end-1,1)-30)/30, sides(2).positions(end-1,2)/30, 1, 150, 'r', 'filled');
     end
     if addpred && predside == 2
-        scatter3((sides(2).positions(end,1)-30)/30, sides(2).positions(end,2)/30, 1, 20, 'm', 'filled');
+        scatter3((sides(2).positions(end,1)-30)/30, sides(2).positions(end,2)/30, 1, 150, 'm', 'filled');
     end
 
     if addtarget && targetside == 3
-        scatter3(2, sides(3).positions(end-1,2)/30, (90-sides(3).positions(end-1,1))/30, 20, 'r', 'filled');
+        scatter3(2, sides(3).positions(end-1,2)/30, (90-sides(3).positions(end-1,1))/30, 150, 'r', 'filled');
     end
     if addpred && predside == 3
-        scatter3(2, sides(3).positions(end,2)/30, (90-sides(3).positions(end,1))/30, 20, 'm', 'filled');
+        scatter3(2, sides(3).positions(end,2)/30, (90-sides(3).positions(end,1))/30, 150, 'm', 'filled');
     end
 
     if addtarget && targetside == 4
-        scatter3((120-sides(4).positions(end-1,1))/30, sides(4).positions(end-1,2)/30, -1, 20, 'r', 'filled');
+        scatter3((120-sides(4).positions(end-1,1))/30, sides(4).positions(end-1,2)/30, -1, 150, 'r', 'filled');
     end
     if addpred && predside == 4
-        scatter3((120-sides(4).positions(end,1))/30, sides(4).positions(end,2)/30, -1, 20, 'm', 'filled');
+        scatter3((120-sides(4).positions(end,1))/30, sides(4).positions(end,2)/30, -1, 150, 'm', 'filled');
     end
 
     if addtarget && targetside == 5
-        scatter3((sides(5).positions(end-1,1)-30)/30, 2, (60-sides(5).positions(end-1,2))/30, 20, 'r', 'filled');
+        scatter3((sides(5).positions(end-1,1)-30)/30, 2, (60-sides(5).positions(end-1,2))/30, 150, 'r', 'filled');
     end
     if addpred && predside == 5
-        scatter3((sides(5).positions(end,1)-30)/30, 2, (60-sides(5).positions(end,2))/30, 20, 'm', 'filled');
+        scatter3((sides(5).positions(end,1)-30)/30, 2, (60-sides(5).positions(end,2))/30, 150, 'm', 'filled');
     end
 
     if addtarget && targetside == 6
-        scatter3((sides(6).positions(end-1,1)-30)/30, 0, (sides(6).positions(end-1,2)+30)/30, 20, 'r', 'filled');
+        scatter3((sides(6).positions(end-1,1)-30)/30, 0, (sides(6).positions(end-1,2)+30)/30, 150, 'r', 'filled');
     end
     if addpred && predside == 6
-        scatter3((sides(6).positions(end,1)-30)/30, 0, (sides(6).positions(end,2)+30)/30, 20, 'm', 'filled');
+        scatter3((sides(6).positions(end,1)-30)/30, 0, (sides(6).positions(end,2)+30)/30, 150, 'm', 'filled');
     end
 
     axis equal

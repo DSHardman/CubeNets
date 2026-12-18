@@ -234,7 +234,8 @@ colorbar off;
 
 %% Plot actual data, if board attached
 clear device
-device = serialport("COM20",9600);
+device = serialport("" + ...
+    "COM20", 9600);
 device.Timeout = 25;
 
 flush(device); readline(device);
