@@ -1,10 +1,5 @@
-% n = 200; % How many top ranked channels?
+n = 200; % How many top ranked channels?
 repeats = 10;
-
-accumulateresults = zeros([36 repeats]);
-
-for n_f = 1:36
-n = n_f*10
 
 %% Part 1: Create and train model
 % Load info from 6000 presses
@@ -79,16 +74,13 @@ for i = 1:repeats
     class1 = class1 + classAccuracy(1);
     class2 = class2 + classAccuracy(2);
     classtotal = classtotal + 100*(length(find(Ypred==Ytest))/length(Ypred));
-    accumulateresults(n_f, i) = 100*(length(find(Ypred==Ytest))/length(Ypred));
 
 end
 
 % Output accuracy to command line
 % class1/repeats
 % class2/repeats
-% classtotal/repeats;
-end
-
+classtotal/repeats;
 
 % Confusion matrix
 figure;
