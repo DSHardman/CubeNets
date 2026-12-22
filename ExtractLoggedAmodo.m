@@ -1,4 +1,5 @@
-[readings, readingtimes] = extracteit("Data/FoldingProcessFilmed/FilmFoldedWAMS.log");
+[readings, readingtimes] = extracteit("Data/FoldingProcessFilmed/Multimodal.log");
+
 
 % Extract data from EIT board
 function [readings, readingtimes] = extracteit(filename)
