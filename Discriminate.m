@@ -1,5 +1,10 @@
-n = 200; % How many top ranked channels?
-repeats = 1;
+% n = 200; % How many top ranked channels?
+repeats = 10;
+
+accumulateresults = zeros([36 repeats]);
+
+for n_f = 1:36
+n = n_f*10
 
 %% Part 1: Create and train model
 % Load info from 6000 presses
@@ -44,20 +49,20 @@ for i = 1:repeats
     % Mdl = fitclinear(Xtrain, Ytrain);
 
     % Option 2: with hyperparameter optimization
-    Mdl = fitcsvm(Xtrain, Ytrain, "Verbose", 0, 'KernelFunction', 'rbf', ...
-        'Standardize', false, ...
-        'OptimizeHyperparameters', 'auto', ...
-        'HyperparameterOptimizationOptions', ...
-        struct('Kfold', 5, ...
-               'MaxObjectiveEvaluations', 40, ...
-               'ShowPlots', repeats==1));
+    % Mdl = fitcsvm(Xtrain, Ytrain, "Verbose", 0, 'KernelFunction', 'rbf', ...
+    %     'Standardize', false, ...
+    %     'OptimizeHyperparameters', 'auto', ...
+    %     'HyperparameterOptimizationOptions', ...
+    %     struct('Kfold', 5, ...
+    %            'MaxObjectiveEvaluations', 40, ...
+    %            'ShowPlots', repeats==1));
 
     % Option 3: no hyperparameter optimization
-    % Mdl = fitcsvm(Xtrain, Ytrain, ...
-    %     'KernelFunction', 'rbf', ...
-    %     'Standardize', false, ...
-    %     'KernelScale', 'auto', ...
-    %     'BoxConstraint', 1);
+    Mdl = fitcsvm(Xtrain, Ytrain, ...
+        'KernelFunction', 'rbf', ...
+        'Standardize', false, ...
+        'KernelScale', 'auto', ...
+        'BoxConstraint', 1);
 
     % Option 4: ensemble of decision trees
     % Mdl = fitcensemble(Xtrain, Ytrain, ...
@@ -74,20 +79,23 @@ for i = 1:repeats
     class1 = class1 + classAccuracy(1);
     class2 = class2 + classAccuracy(2);
     classtotal = classtotal + 100*(length(find(Ypred==Ytest))/length(Ypred));
+    accumulateresults(n_f, i) = 100*(length(find(Ypred==Ytest))/length(Ypred));
 
 end
 
 % Output accuracy to command line
 % class1/repeats
 % class2/repeats
-classtotal/repeats
+% classtotal/repeats;
+end
+
 
 % Confusion matrix
 figure;
 confusionchart(Ytest, Ypred);
 title('Linear Classifier Confusion Matrix');
 
-
+return
 %% Part 2: test on different flat set
 
 % Flat configuration
