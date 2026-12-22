@@ -220,8 +220,9 @@ inv2d= eidors_obj('inv_model', 'EIT inverse');
 inv2d.reconst_type= 'difference';
 inv2d.jacobian_bkgnd.value = 1;
 inv2d.fwd_model= fmdl;
-inv2d.hyperparameter.value = 0.05; % In simulation
+% inv2d.hyperparameter.value = 0.05; % In simulation
 % inv2d.hyperparameter.value = 0.5; % In reconstructions
+inv2d.hyperparameter.value = 0.1; % In reconstructions Dec 26
 inv2d.solve=       'inv_solve_diff_GN_one_step';
 inv2d.RtR_prior=   'prior_laplace';
 inv2d.stimulation = fmdl.stimulation;
@@ -267,6 +268,8 @@ figure();
 % while 1
 alldata = zeros([150, 360]);
 alldata(1,:) = baseline;
+allbaselines = zeros([150, 360]);
+allcheckpoints = zeros([150, 4]);
 for i = 1:150
         % flush(device);
         % while length(temp) ~= 360
@@ -285,10 +288,11 @@ for i = 1:150
         end
         
         alldata(i+1, :) = data;
+        allbaselines(i+1, :) = baseline;
         baselinebuffer = [baselinebuffer(2:4, :); data];
 
-        rec_img= inv_solve(inv2d, baselinebuffer(1,:).', data.');
-        % rec_img= inv_solve(inv2d, baseline.', data.');
+        % rec_img= inv_solve(inv2d, baselinebuffer(1,:).', data.');
+        rec_img= inv_solve(inv2d, baseline.', data.');
 
         % rec_img.calc_colours.clim = 0.00015;
 
@@ -308,12 +312,77 @@ for i = 1:150
         %     rec_img.calc_colours.clim = upperlimit;
         % end
 
-        f = show_fem(rec_img, [1 0 0]);
-        axis off
+        % f = show_fem(rec_img, [1 0 0]);
+        checkpoints = [rec_img.elem_data(1003) < -1e-4;
+            rec_img.elem_data(1973) > 5e-4;
+            rec_img.elem_data(2769) > 3e-4;
+            rec_img.elem_data(631) < -3e-4];
+        rec_img.elem_data(1973)
+        allcheckpoints(i, :) = checkpoints.';
+
+        if checkpoints(4)
+            WriteToFusion('7');
+            pause(2);
+            temp = split(readline(device),",");
+            % for j = 1:360
+            %     if contains(char(temp(j)), 'C')
+            %         fprintf("Clipped\n");
+            %         unclipped = char(temp(j));
+            %         unclipped = unclipped(1:end-1);
+            %         baseline(j) = str2num(unclipped);
+            %     else
+            %         baseline(j) = str2num(temp(j));
+            %     end
+            % end
+        elseif checkpoints(3)
+            WriteToFusion('5');
+            pause(2);
+            % temp = split(readline(device),",");
+            % for j = 1:360
+            %     if contains(char(temp(j)), 'C')
+            %         fprintf("Clipped\n");
+            %         unclipped = char(temp(j));
+            %         unclipped = unclipped(1:end-1);
+            %         baseline(j) = str2num(unclipped);
+            %     else
+            %         baseline(j) = str2num(temp(j));
+            %     end
+            % end
+        elseif checkpoints(2)
+            WriteToFusion('2');
+            pause(2);
+            % temp = split(readline(device),",");
+            % for j = 1:360
+            %     if contains(char(temp(j)), 'C')
+            %         fprintf("Clipped\n");
+            %         unclipped = char(temp(j));
+            %         unclipped = unclipped(1:end-1);
+            %         baseline(j) = str2num(unclipped);
+            %     else
+            %         baseline(j) = str2num(temp(j));
+            %     end
+            % end
+        elseif checkpoints(1)
+            WriteToFusion('1');
+            pause(2);
+        %     temp = split(readline(device),",");
+        %     for j = 1:360
+        %         if contains(char(temp(j)), 'C')
+        %             fprintf("Clipped\n");
+        %             unclipped = char(temp(j));
+        %             unclipped = unclipped(1:end-1);
+        %             baseline(j) = str2num(unclipped);
+        %         else
+        %             baseline(j) = str2num(temp(j));
+        %         end
+        %     end
+        end
+
+        % axis off
         % plot(data); ylim([0 0.04])
-        title(string(i+1));
+        % title(string(i+1));
     % set(gcf, 'color', 'w', 'WindowState', 'fullscreen');
-    set(gcf, 'color', 'w');
+    % set(gcf, 'color', 'w');
     % colorbar('delete')
 
 
